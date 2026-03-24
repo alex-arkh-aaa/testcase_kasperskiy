@@ -1,19 +1,31 @@
-version: '3.8'
-
 services:
-  fastapi_app:
-    build: ./fastapi_app
-    volumes:
-      - ./fastapi_app:/app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-
   redis:
-    image: redis:7
+    image: redis:7-alpine
     ports:
-    - "6379"
-    command: redis-server --save 60 1 --loglevel warning
+      - "6379:6379"
     volumes:
       - redis_data:/data
+
+  api:
+    build: ./fastapi_app
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./fastapi_app:/app
+    depends_on:
+      - redis
+
+  worker:
+    build: ./fastapi_app
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    command: celery -A app.tasks.celery_app worker --loglevel=info
+    volumes:
+      - ./fastapi_app:/app
 
 volumes:
   redis_data:

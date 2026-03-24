@@ -1,2 +1,9 @@
-uvicorn
-fastapi
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+celery==5.3.6
+
+redis==5.0.1
+pymorphy2==0.9.1
+pymorphy2-dicts-ru==2.4.417127.4579844
+openpyxl==3.1.2
+python-multipart==0.0.6

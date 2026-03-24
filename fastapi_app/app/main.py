@@ -1,10 +1,5 @@
 from fastapi import FastAPI
+from app.api.routes import router
 
-
-
-app = FastAPI()
-
-
-@app.get('/health')
-async def health():
-    return 'working'
+app = FastAPI(title="Word Statistics Service")
+app.include_router(router)
